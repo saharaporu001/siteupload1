@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if not authorized %}
+  <div class="alert alert-danger">
+    Yetkisiz giriş. Lütfen doğru token ile eriş: <code>/admin?token=YOUR_ADMIN_TOKEN</code>
+  </div>
+{% else %}
+  <h2 class="section-title">Yönetim Paneli</h2>
+  <div class="row g-4">
+
+    <!-- Eleştiri Ekle -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-dark text-light">Eleştiri Ekle</div>
+        <div class="card-body">
+          <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="action" value="add_critique">
+            <div class="mb-2">
+              <label class="form-label">Başlık</label>
+              <input class="form-control" name="title" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">YouTube URL</label>
+              <input class="form-control" name="yt_url" placeholder="https://www.youtube.com/watch?v=XXXX">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Kapak Görseli (opsiyonel)</label>
+              <input class="form-control" type="file" name="thumbnail_file" placeholder="Veya URL kullanın">
+              <input class="form-control mt-1" name="thumbnail_url" placeholder="https://.../image.jpg">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Özet (opsiyonel)</label>
+              <textarea class="form-control" rows="3" name="summary"></textarea>
+            </div>
+            <button class="btn btn-dark">Ekle</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transfer Ekle -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-danger text-light">Transfer Ekle</div>
+        <div class="card-body">
+          <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="action" value="add_transfer">
+            <div class="mb-2">
+              <label class="form-label">Futbolcu</label>
+              <input class="form-control" name="player" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Kulüp (Çıkış)</label>
+              <input class="form-control" name="club_from">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Kulüp (Varış)</label>
+              <input class="form-control" name="club_to">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Görsel (opsiyonel)</label>
+              <input class="form-control" type="file" name="image_file">
+              <input class="form-control mt-1" name="image_url" placeholder="Veya URL kullanın">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Not (opsiyonel)</label>
+              <textarea class="form-control" rows="3" name="note"></textarea>
+            </div>
+            <button class="btn btn-danger">Ekle</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Son Eleştiriler ve Silme -->
+  <div class="row mt-4">
+    <div class="col-lg-6">
+      <h5>Son Eleştiriler</h5>
+      <ul class="list-group">
+        {% for c in latest_critiques %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ c.title }}</span>
+            <small class="text-muted">{{ c.created_at.strftime('%d.%m.%Y') }}</small>
+            <form method="POST" style="display:inline;">
+              <input type="hidden" name="action" value="delete_critique">
+              <input type="hidden" name="id" value="{{ c.id }}">
+              <button class="btn btn-sm btn-danger ms-2">Sil</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="list-group-item">Kayıt yok.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="col-lg-6">
+      <h5>Son Transferler</h5>
+      <ul class="list-group">
+        {% for t in latest_transfers %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ t.player }} — {{ t.club_from or '?' }} → {{ t.club_to or '?' }}</span>
+            <small class="text-muted">{{ t.created_at.strftime('%d.%m.%Y') }}</small>
+            <form method="POST" style="display:inline;">
+              <input type="hidden" name="action" value="delete_transfer">
+              <input type="hidden" name="id" value="{{ t.id }}">
+              <button class="btn btn-sm btn-danger ms-2">Sil</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="list-group-item">Kayıt yok.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
